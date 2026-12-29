@@ -25,7 +25,9 @@ async def run(config: dict) -> None:
         # TODO 2: read /proc stats and set LOAD1 / MEM_AVAILABLE
         # TODO 3: read the ARP table, log arp.diff_arp(previous_arp, current), set ARP_ENTRIES
         # print(proc_stats.read_loadavg())
-        print(proc_stats.read_meminfo())
+        # print(proc_stats.read_meminfo())
+        LOAD1.set(proc_stats.read_loadavg()[0])
+        MEM_AVAILABLE.set(proc_stats.read_meminfo()["MemAvailable"])
         await asyncio.sleep(interval)
 
 

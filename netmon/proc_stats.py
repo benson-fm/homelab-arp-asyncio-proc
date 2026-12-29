@@ -18,9 +18,7 @@ def read_loadavg() -> tuple[float, float, float]:
     with open("/proc/loadavg") as f:
         data = f.read()
     avgs = [float(x) for x in data.split()[:3]]
-    la_1, la_5, la_15 = avgs[0], avgs[1], avgs[2]
-    loads = tuple((la_1, la_5, la_15)) 
-    return loads
+    return tuple(avgs)
     
 
 
@@ -37,24 +35,39 @@ def read_meminfo() -> dict[str, int]:
     
     """
     with open("/proc/meminfo") as f:
-        data = f.read().split()[:9]
+        data = f.read().split('\n')
     
-    memory_values = {
-        "MemTotal": int(data[1]),
-        "MemAvailable": int(data[7])
-    }
+    target_values = ("MemTotal", "MemAvailable")
+    mem_vals = {}
+    for info in data:
+        if info:
+            name, size = info.split(":")
+            if name.strip() in target_values:
+                mem_vals[name.strip()] = int(size.strip().split()[0])
     
-    return memory_values
+    return mem_vals
     
 
 
 def read_net_dev() -> dict[str, dict[str, int]]:
-    """Return rx/tx byte counters per interface, e.g. {"eth0": {"rx_bytes": ..., "tx_bytes": ...}}.
-
-    The first 2 lines are headers. After that:
-      eth0: 123456 789 0 0 0 0 0 0 654321 456 0 0 0 0 0 0
-    Field 0 after the colon is rx_bytes, field 8 is tx_bytes.
-    TODO: skip the headers, split on ":" then whitespace.
-    Question to answer in your README: why do these counters reset on reboot?
     """
-    raise NotImplementedError
+    
+    Return rx/tx byte counters per interface, e.g. {"eth0": {"rx_bytes": ..., "tx_bytes": ...}}.
+
+    Args:
+        None.
+        
+    Returns:
+        Dictionary with all the interface connections and a dictionary with the receiving and transmitting bytes count
+    """
+    with open("/proc/net/dev") as f:
+        data = f.read().split('\n')[2:]
+    
+    interfaces = {}
+    
+    for intf in data:
+        intf_fmt = intf.split()
+        if intf_fmt:
+            interfaces[intf_fmt[0][:-1]] = {"rx_bytes": int(intf_fmt[1]), "tx_bytes": int(intf_fmt[9])}
+    
+    return interfaces
