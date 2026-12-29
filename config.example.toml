@@ -1,0 +1,13 @@
+# Copy to config.toml (git-ignored) and fill in your own hosts.
+interval_seconds = 15
+metrics_port = 9105
+
+[[targets]]
+name = "pi"
+host = "127.0.0.1"
+port = 22
+
+[[targets]]
+name = "oracle-vm"
+host = "REPLACE_ME"
+port = 22

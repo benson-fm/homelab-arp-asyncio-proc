@@ -1,0 +1,40 @@
+"""Entry point: collect stats every interval and expose them for Prometheus."""
+import asyncio
+import logging
+import tomllib
+
+from prometheus_client import Gauge, start_http_server
+
+from netmon import arp, checks, proc_stats
+
+log = logging.getLogger("netmon")
+
+HOST_UP = Gauge("netmon_host_up", "1 if host answered", ["name"])
+HOST_LATENCY = Gauge("netmon_host_latency_seconds", "TCP connect latency", ["name"])
+LOAD1 = Gauge("netmon_load1", "1-minute load average")
+MEM_AVAILABLE = Gauge("netmon_mem_available_kb", "MemAvailable from /proc/meminfo")
+ARP_ENTRIES = Gauge("netmon_arp_entries", "Entries in the ARP table")
+
+
+async def run(config: dict) -> None:
+    interval = config.get("interval_seconds", 15)
+    previous_arp: dict[str, str] = {}
+
+    while True:
+        # TODO 1: call checks.check_all(config["targets"]) and set HOST_UP / HOST_LATENCY
+        # TODO 2: read /proc stats and set LOAD1 / MEM_AVAILABLE
+        # TODO 3: read the ARP table, log arp.diff_arp(previous_arp, current), set ARP_ENTRIES
+        await asyncio.sleep(interval)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    with open("config.toml", "rb") as f:
+        config = tomllib.load(f)
+    start_http_server(config.get("metrics_port", 9105))
+    log.info("serving metrics on :%s/metrics", config.get("metrics_port", 9105))
+    asyncio.run(run(config))
+
+
+if __name__ == "__main__":
+    main()

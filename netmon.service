@@ -1,0 +1,16 @@
+# Install: sudo cp netmon.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now netmon
+# Logs:    journalctl -u netmon -f
+[Unit]
+Description=Homelab network monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/netmon
+ExecStart=/opt/netmon/.venv/bin/python -m netmon.main
+Restart=on-failure
+User=netmon
+
+[Install]
+WantedBy=multi-user.target
