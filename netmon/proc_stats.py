@@ -6,22 +6,46 @@ when you read them. Nothing here is stored on disk or survives a reboot.
 
 
 def read_loadavg() -> tuple[float, float, float]:
-    """Return the 1, 5 and 15 minute load averages.
-
-    /proc/loadavg looks like:  0.42 0.35 0.30 1/512 12345
-    TODO: open the file, split on whitespace, convert the first 3 fields.
     """
-    raise NotImplementedError
+        Return the 1, 5 and 15 minute load averages.
+        
+        Args:
+            None
+        
+        Returns:
+            A tuple with 3 floats of the load averages 
+    """
+    with open("/proc/loadavg") as f:
+        data = f.read()
+    avgs = [float(x) for x in data.split()[:3]]
+    la_1, la_5, la_15 = avgs[0], avgs[1], avgs[2]
+    loads = tuple((la_1, la_5, la_15)) 
+    return loads
+    
 
 
 def read_meminfo() -> dict[str, int]:
-    """Return memory values in kB, e.g. {"MemTotal": 8000000, "MemAvailable": ...}.
-
-    Lines look like:  MemTotal:        8000000 kB
-    TODO: split each line on ":" and parse the number. You only need
-    MemTotal and MemAvailable for the metrics.
     """
-    raise NotImplementedError
+    Return memory values in kB, e.g. {"MemTotal": 8000000, "MemAvailable": ...}.
+
+    Args:
+        None
+    
+    Returns:
+        Dictionary with the memory attributes along with the count
+    
+    
+    """
+    with open("/proc/meminfo") as f:
+        data = f.read().split()[:9]
+    
+    memory_values = {
+        "MemTotal": int(data[1]),
+        "MemAvailable": int(data[7])
+    }
+    
+    return memory_values
+    
 
 
 def read_net_dev() -> dict[str, dict[str, int]]:
