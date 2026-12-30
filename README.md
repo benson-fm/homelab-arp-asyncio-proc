@@ -4,6 +4,8 @@ A small network and system monitor for my homelab (Raspberry Pi 5 + AWS VM on Ta
 It checks hosts concurrently with asyncio, reads system stats straight from `/proc`,
 watches the ARP table for changes, and exposes everything to Prometheus/Grafana.
 
+<img width="1455" height="738" alt="image" src="https://github.com/user-attachments/assets/eb981332-932d-4f6f-8b06-8b255526202a" />
+
 ## What it does
 - Concurrent TCP health checks with timeouts (asyncio)
 - Load, memory and network counters from `/proc` (no psutil)
