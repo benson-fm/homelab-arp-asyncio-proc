@@ -8,14 +8,19 @@ import time
 
 
 async def tcp_check(host: str, port: int, timeout: float = 2.0) -> tuple[bool, float]:
-    """Try to open a TCP connection. Return (is_up, latency_seconds).
+    """
+    Try to open a TCP connection.
 
-    Hints:
-      - asyncio.open_connection(host, port) returns (reader, writer)
-      - wrap it in asyncio.wait_for(..., timeout) so a dead host can't hang you
-      - close cleanly: writer.close(); await writer.wait_closed()
-      - time it with time.perf_counter()
-    TODO: implement. Catch OSError and asyncio.TimeoutError -> (False, timeout).
+    Args:
+      host - host to connect to
+      port - port to connect to 
+      timeout - time to wait for connection to run
+    
+    Returns:
+      A tuple with whether the host is up along with the amount of time it took.
+      In the case of an exception it returns false along with the alotted time 
+      for timeout 
+    
     """
     try:
       
@@ -32,12 +37,17 @@ async def tcp_check(host: str, port: int, timeout: float = 2.0) -> tuple[bool, f
       return (False, timeout)
 
 async def check_all(targets: list[dict]) -> list[dict]:
-    """Run tcp_check for every target concurrently.
+    """
+    Run tcp_check for every target concurrently.
 
-    targets look like [{"name": "pi", "host": "100.x.x.x", "port": 22}, ...]
-    TODO: build a list of coroutines and await asyncio.gather(*coros).
-    Return the targets with "up" and "latency" added.
-    Experiment: time this with 20 targets vs a plain for-loop. Put the numbers in your README.
+    Args:
+      targets - A list of dictionaries that contain the information of all the 
+      devices to check
+      
+    Returns:
+      The targets dictionary that includes the addition of whether the device 
+      is up and its latency.
+    
     """
     coros = []
     for dev in targets:
