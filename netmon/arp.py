@@ -35,7 +35,7 @@ def read_arp_table(path: str = "/proc/net/arp") -> dict[str, str]:
     return arp_table 
 
 
-def diff_arp(old: dict[str, str], new: dict[str, str]) -> list[str]:
+def diff_arp(old: dict[str, str], new: dict[str, str]) -> None:
     """
     Return human-readable warnings.
 
@@ -47,7 +47,7 @@ def diff_arp(old: dict[str, str], new: dict[str, str]) -> list[str]:
         new - the new mapping of ip nad MAC addresses
     
     Returns:
-
+        Prints logs of possible ARP spoofing or if a new IP was added
     """
     
     for ent in new:
