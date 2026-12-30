@@ -21,16 +21,19 @@ async def run(config: dict) -> None:
     previous_arp: dict[str, str] = {}
 
     while True:
-        results = checks.check_all(config["targets"])
+        results = await checks.check_all(config["targets"])
+    
         for item in results:
-            HOST_UP.labels(name=item["host"]).set(item["up"])
-            HOST_LATENCY.labels(name=item["host"]).set(item["latency"])
+            HOST_UP.labels(name=item["name"]).set(item["up"])
+            HOST_LATENCY.labels(name=item["name"]).set(item["latency"])
         
         LOAD1.set(proc_stats.read_loadavg()[0])
         MEM_AVAILABLE.set(proc_stats.read_meminfo()["MemAvailable"])
         
-        arp.diff_arp(previous_arp, arp.read_arp_table())
-        ARP_ENTRIES.set(arp.read_arp_table())
+        current_arp = arp.read_arp_table()
+        arp.diff_arp(previous_arp, current_arp)
+        ARP_ENTRIES.set(len(current_arp))
+        previous_arp = current_arp
         
         await asyncio.sleep(interval)
 
