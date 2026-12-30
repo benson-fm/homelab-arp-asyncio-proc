@@ -22,12 +22,14 @@ async def run(config: dict) -> None:
 
     while True:
         # TODO 1: call checks.check_all(config["targets"]) and set HOST_UP / HOST_LATENCY
+        
         # TODO 2: read /proc stats and set LOAD1 / MEM_AVAILABLE
-        # TODO 3: read the ARP table, log arp.diff_arp(previous_arp, current), set ARP_ENTRIES
-        # print(proc_stats.read_loadavg())
-        # print(proc_stats.read_meminfo())
         LOAD1.set(proc_stats.read_loadavg()[0])
         MEM_AVAILABLE.set(proc_stats.read_meminfo()["MemAvailable"])
+        
+        # TODO 3: read the ARP table, log arp.diff_arp(previous_arp, current), set ARP_ENTRIES
+        print(arp.read_arp_table())
+        
         await asyncio.sleep(interval)
 
 
